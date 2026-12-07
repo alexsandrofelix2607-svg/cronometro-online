@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <!-- CONFIGURAÇÕES DA PÁGINA: título da aba e ligação com o CSS -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cronômetro On-line</title>
+    <link rel="icon" href="data:image/svg+xml,[STRIPPED]">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- CAIXA PRINCIPAL: guarda tudo. O JS usa o id="caixa" pros estados rodando/pausado -->
+    <div class="caixa" id="caixa">
+
+        <!-- TÍTULO: o texto dentro do <span> fica marrom pelo CSS -->
+        <h1 class="titulo">Cronômetro <span>On-line</span></h1>
+
+        <!-- TOPO: botões de modo + botão do som -->
+        <!-- cronometro-ativo = modo escolhido. btn-som liga/desliga o som do alarme -->
+        <div class="topo">
+            <button type="button" id="btn-temporizador">Temporizador</button>
+            <button type="button" id="btn-cronometro" class="cronometro-ativo">Cronômetro</button>
+            <button type="button" id="btn-som" aria-label="Desligar som do alarme" title="Desligar som do alarme">🔊</button>
+        </div>
+
+        <!-- CAIXINHAS: minutos e segundos do temporizador (começam escondidas) -->
+        <div id="config-temporizador" class="escondido">
+            <input type="number" id="input-min" value="0" min="0" max="999" aria-label="Minutos">
+            <input type="number" id="input-seg" value="10" min="0" max="59" aria-label="Segundos">
+        </div>
+
+        <!-- RELÓGIO: tampinhas decorativas + visor onde o JS escreve o tempo -->
+        <div class="fundo-dourado">
+            <div class="cronometro-corpo">
+                <div class="botao-topo centro"></div>
+                <div class="botao-topo esquerda"></div>
+                <div class="botao-topo direita"></div>
+                <div class="visor">
+                    <p id="tempo">00:00:00</p>
+                    <p id="mensagem-fim" class="mensagem-fim escondido">⏰ O tempo acabou!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTÕES DE AÇÃO: Reiniciar e Parar alarme começam escondidos, o JS mostra -->
+        <div class="botoes">
+            <button type="button" id="btn-play">▶ Iniciar</button>
+            <button type="button" id="btn-reset" class="escondido">↺ Reiniciar</button>
+            <button type="button" id="btn-parar-alarme" class="escondido">🔕 Parar alarme</button>
+        </div>
+
+    </div>
+
+    <!-- JS no fim do body: carrega depois da página pronta -->
+    <script src="scripts.js"></script>
+</body>
+
+</html>

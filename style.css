@@ -1,0 +1,487 @@
+/* ============================================================
+   CRONÔMETRO ON-LINE - APARÊNCIA
+   Mapa rápido:
+   1 Cores e tamanhos | 2 Página | 3 Título | 4 Topo (modos + som)
+   5 Caixinhas | 6 Relógio | 7 Visor | 8 Botões de ação
+   9 Estados | 10 Interações | 11 Animações | 12 Celular
+   ============================================================ */
+
+/* Fonte digital do visor */
+@import url('https://fonts.cdnfonts.com/css/ds-digital');
+
+/* 1. CORES E TAMANHOS: mude aqui pra trocar o tema inteiro */
+:root {
+    --fundo: #f9b233;
+    --marrom: #5c2401;
+    --dourado: #ffd700;
+    --dourado-escuro: #e8b93a;
+    --bege: #f2e7b8;
+    --texto-escuro: #3b2314;
+    --vermelho: #ff0000;
+    --cor-alarme: #c62828;
+    --largura-controles: 394px;
+    --icone-som: 44px;
+    --gap: 10px;
+    --tam: min(360px, 88vw, 46vh); /* tamanho do relógio */
+}
+
+/* 2. PÁGINA: fundo amarelo e caixa que guarda tudo */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: var(--fundo);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    color: white;
+    padding: 10px 0 24px;
+}
+
+.caixa {
+    width: min(560px, 100%);
+    margin: 0 auto;
+    padding: 16px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+/* 3. TÍTULO: margin-bottom desgruda ele dos botões de modo */
+.titulo {
+    width: 100%;
+    text-align: center;
+    font-size: clamp(22px, 5vw, 42px);
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    color: white;
+    text-shadow: 3px 3px 0 var(--marrom), 6px 6px 12px rgba(0, 0, 0, 0.3);
+    cursor: default;
+    transition: transform 0.3s;
+    animation: titulo-entra 0.8s ease;
+    margin-bottom: 20px;
+}
+
+.titulo::before {
+    content: '⏳';
+    font-size: 0.88em;
+    margin-right: 0.15em;
+}
+
+.titulo span {
+    color: var(--marrom);
+    text-shadow: 3px 3px 0 #ffffff;
+    background-image: linear-gradient(var(--marrom), var(--marrom));
+    background-size: 0% 5px;
+    background-repeat: no-repeat;
+    background-position: left bottom;
+    transition: background-size 0.4s;
+}
+
+/* 4. TOPO: botões Temporizador/Cronômetro + botão do som */
+.topo {
+    display: flex;
+    gap: var(--gap);
+    width: min(var(--largura-controles), 100%);
+    align-items: center;
+    position: relative;
+    transform: translateX(calc((var(--icone-som) + var(--gap)) * 0.5));
+}
+
+.topo > * {
+    flex: 1;
+    min-height: 48px;
+    padding: 12px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 2px solid var(--dourado);
+    border-radius: 25px;
+    background: var(--bege);
+    color: var(--texto-escuro);
+    font-size: 18px;
+    font-weight: bold;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7),
+                0 6px 12px rgba(0, 0, 0, 0.30),
+                0 0 10px rgba(255, 215, 0, 0.7);
+    transition: 0.25s;
+}
+
+/* Botão do som: quadradinho na ponta. som-desligado deixa ele apagado */
+.topo #btn-som {
+    flex: 0 0 var(--icone-som);
+}
+
+#btn-som.som-desligado {
+    opacity: 0.55;
+    filter: grayscale(60%);
+}
+
+.cronometro-ativo {
+    background: var(--marrom);
+    color: white;
+}
+
+.cronometro-ativo::before {
+    content: '✓';
+    margin-right: 2px;
+}
+
+/* 5. CAIXINHAS: margin-top desgruda elas dos botões de modo */
+#config-temporizador {
+    display: flex;
+    gap: 8px;
+    width: 168px;
+    height: 36px;
+    align-items: center;
+    margin-top: 14px;
+}
+
+#config-temporizador input {
+    width: 80px;
+    height: 36px;
+    padding: 6px;
+    border: 2px solid var(--dourado);
+    border-radius: 25px;
+    background: var(--bege);
+    color: var(--texto-escuro);
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7),
+                0 6px 12px rgba(0, 0, 0, 0.30),
+                0 0 10px rgba(255, 215, 0, 0.7);
+    transition: 0.2s;
+}
+
+/* Escondido ocupando espaço: relógio não pula ao trocar de modo */
+#config-temporizador.escondido {
+    display: flex;
+    visibility: hidden;
+}
+
+/* 6. RELÓGIO: margin-top desgruda ele das caixinhas */
+.fundo-dourado {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-top: calc(var(--tam) * 0.132 + 16px);
+}
+
+.cronometro-corpo {
+    width: var(--tam);
+    height: var(--tam);
+    background: var(--marrom);
+    border: 3px solid var(--dourado);
+    border-radius: 50%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4),
+                0 10px 25px rgba(0, 0, 0, 0.30),
+                0 0 15px rgba(255, 215, 0, 0.7);
+}
+
+/* Tampinhas do relógio (tamanhos acompanham o --tam) */
+.botao-topo {
+    position: absolute;
+    background: var(--marrom);
+}
+
+.botao-topo::before {
+    content: '';
+    position: absolute;
+    background: var(--marrom);
+    border: 2px solid var(--dourado);
+    border-radius: 15px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5),
+                0 0 8px rgba(255, 215, 0, 0.7);
+}
+
+.botao-topo.centro {
+    width: calc(var(--tam) * 0.106);
+    height: calc(var(--tam) * 0.056);
+    top: calc(var(--tam) * -0.07);
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.botao-topo.centro::before {
+    width: calc(var(--tam) * 0.264);
+    height: calc(var(--tam) * 0.094);
+    top: calc(var(--tam) * -0.061);
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.botao-topo.esquerda {
+    width: calc(var(--tam) * 0.089);
+    height: calc(var(--tam) * 0.061);
+    top: calc(var(--tam) * 0.139);
+    left: calc(var(--tam) * 0.017);
+    transform: rotate(-50deg);
+}
+
+.botao-topo.esquerda::before {
+    width: calc(var(--tam) * 0.172);
+    height: calc(var(--tam) * 0.089);
+    top: calc(var(--tam) * -0.061);
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.botao-topo.direita {
+    width: calc(var(--tam) * 0.089);
+    height: calc(var(--tam) * 0.061);
+    top: calc(var(--tam) * 0.139);
+    right: calc(var(--tam) * 0.017);
+    transform: rotate(50deg);
+}
+
+.botao-topo.direita::before {
+    width: calc(var(--tam) * 0.172);
+    height: calc(var(--tam) * 0.089);
+    top: calc(var(--tam) * -0.061);
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+/* 7. VISOR: número digital + mensagem de fim */
+.visor {
+    background: var(--bege);
+    width: min(310px, 86%);
+    padding: 12px 6px;
+    border: 4px solid var(--dourado-escuro);
+    border-radius: 10px;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.99);
+    text-align: center;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+#tempo {
+    font-family: 'DS-Digital', monospace;
+    font-size: clamp(42px, 15vw, 72px);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--texto-escuro);
+}
+
+.mensagem-fim {
+    font-size: clamp(1rem, 5vw, 1.4rem);
+    font-weight: bold;
+    color: var(--vermelho);
+    text-shadow: 0 0 8px rgba(255, 0, 0, 0.65);
+    margin-top: 12px;
+    animation: piscar 1s infinite;
+}
+
+/* 8. BOTÕES DE AÇÃO: margin-top desgruda eles do relógio */
+.botoes {
+    display: flex;
+    gap: var(--gap);
+    justify-content: center;
+    width: min(var(--largura-controles), 100%);
+    margin-top: 20px;
+}
+
+button {
+    min-height: 48px;
+    padding: 12px 10px;
+    border: 2px solid var(--dourado);
+    border-radius: 25px;
+    background: var(--marrom);
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7),
+                0 6px 12px rgba(0, 0, 0, 0.30),
+                0 0 10px rgba(255, 215, 0, 0.7);
+    transition: 0.25s;
+}
+
+.botoes button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 12px 6px;
+    font-size: 18px;
+    line-height: 1.15;
+}
+
+#btn-parar-alarme {
+    background: var(--cor-alarme);
+}
+
+/* 9. ESTADOS: cores mudam quando o JS marca rodando/pausado */
+.rodando #btn-reset {
+    background: var(--bege);
+    color: var(--texto-escuro);
+}
+
+.pausado #btn-play,
+.pausado #btn-reset,
+.pausado .cronometro-ativo {
+    background: var(--dourado-escuro);
+    color: white;
+}
+
+.escondido {
+    display: none;
+}
+
+/* 10. INTERAÇÕES: efeitos ao passar o mouse e ao clicar */
+@media (hover: hover) {
+    .titulo:hover { transform: scale(1.04); }
+    .titulo:hover span { background-size: 100% 5px; }
+
+    .topo > *:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.25);
+        filter: brightness(1.08);
+    }
+
+    .topo .cronometro-ativo:hover { box-shadow: 0 0 18px rgba(92, 36, 1, 0.6); }
+    #btn-som:hover { transform: rotate(15deg) scale(1.15); }
+
+    #btn-play:hover {
+        transform: scale(1.05);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.30);
+        filter: brightness(1.2);
+    }
+
+    #btn-reset:hover {
+        transform: translateY(-3px);
+        background: var(--marrom);
+        color: white;
+    }
+}
+
+button:active {
+    transform: scale(0.97);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.30);
+}
+
+button:focus-visible,
+#config-temporizador input:focus-visible {
+    outline: 3px solid var(--marrom);
+    outline-offset: 2px;
+}
+
+#config-temporizador input:focus { transform: scale(1.08); }
+
+/* 11. ANIMAÇÕES: título entrando e mensagem piscando */
+@keyframes titulo-entra {
+    from { opacity: 0; transform: translateY(-30px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes piscar {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.3; }
+}
+
+/* 12. CELULAR: ajustes de espaçamento e tamanho só pra telas pequenas */
+@media (max-width: 480px) {
+    :root {
+        --icone-som: 44px;
+        --tam: min(380px, 90vw, 50vh);
+    }
+
+    body {
+        min-height: 100dvh;
+        padding: 0;
+    }
+
+    .caixa {
+        flex: 1;
+        justify-content: flex-start;
+        padding: calc(36px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+        gap: 18px;
+    }
+
+    .titulo {
+        font-size: clamp(26px, 7vw, 34px);
+        margin-bottom: 30px; /* título desgrudado dos botões */
+    }
+
+    .topo { transform: none; }
+
+    .topo > * {
+        font-size: 16px;
+        padding: 12px 8px;
+        min-height: 52px;
+        border-radius: 999px;
+    }
+
+    /* Som desce pra linha das caixinhas no celular */
+    .topo #btn-som {
+        position: absolute;
+        top: calc(100% + 40px);
+        left: calc(50% + 102px);
+        width: var(--icone-som);
+        height: var(--icone-som);
+        min-height: var(--icone-som);
+        padding: 0;
+        font-size: 19px;
+    }
+
+    #config-temporizador {
+        width: 184px;
+        height: 44px;
+        margin-top: 22px; /* caixinhas desgrudadas dos botões */
+    }
+
+    #config-temporizador input {
+        width: 88px;
+        height: 44px;
+        font-size: 17px;
+        border-radius: 999px;
+    }
+
+    .fundo-dourado {
+        margin-top: calc(var(--tam) * 0.132 + 32px); /* relógio desgrudado das caixinhas */
+    }
+
+    .visor { padding: 14px 6px; }
+
+    .botoes { margin-top: 30px; } /* Iniciar desgrudado do relógio */
+
+    .botoes button {
+        font-size: 17px;
+        padding: 12px 6px;
+        min-height: 52px;
+        border-radius: 999px;
+    }
+}
+
+@media (max-width: 360px) {
+    .topo > * { font-size: 15px; }
+    .botoes button { font-size: 16px; }
+}
+
+/* Tela baixa de notebook: aperta um pouco o vertical */
+@media (max-height: 760px) and (min-width: 481px) {
+    body { padding: 6px 0 12px; }
+    .caixa { gap: 10px; }
+}
+
+/* Acessibilidade: menos movimento pra quem prefere */
+@media (prefers-reduced-motion: reduce) {
+    .titulo, .mensagem-fim { animation: none; }
+    * { transition: none; }
+}
